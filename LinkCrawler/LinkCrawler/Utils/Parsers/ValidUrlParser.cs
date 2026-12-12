@@ -29,11 +29,6 @@ namespace LinkCrawler.Utils.Parsers
                 || !Uri.TryCreate(url, UriKind.RelativeOrAbsolute, out parsedUri))
                 return false;
 
-            if (parsedUri.IsAbsoluteUri)
-            {
-                validUrl = url;
-                return true;
-            }
             if (url.StartsWith("//"))
             {
                 var newUrl = string.Concat("http:", url);
@@ -44,6 +39,11 @@ namespace LinkCrawler.Utils.Parsers
             {
                 var newUrl = string.Concat(BaseUrl, url);
                 validUrl = newUrl;
+                return true;
+            }
+            if (parsedUri.IsAbsoluteUri && parsedUri.IsWellFormedOriginalString())
+            {
+                validUrl = url;
                 return true;
             }
             return false;

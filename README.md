@@ -15,6 +15,16 @@ AppVeyor is used as CI, so when code is pushed to this repo the solution will ge
 | develop | [![Build status](https://ci.appveyor.com/api/projects/status/syw3l7xeicy7xc0b/branch/develop?svg=true)](https://ci.appveyor.com/project/hmol/linkcrawler/branch/develop) |
 | master | [![Build status](https://ci.appveyor.com/api/projects/status/syw3l7xeicy7xc0b/branch/master?svg=true)](https://ci.appveyor.com/project/hmol/linkcrawler/branch/master) |
 
+## Usage
+
+Run `LinkCrawler.exe` from a terminal to crawl the url configured in `BaseUrl`, or pass a url as the first argument:
+
+```
+LinkCrawler.exe https://example.com
+```
+
+The crawler reports each checked url as it goes and exits when it has checked every link it found. Output can be redirected to a file, for example `LinkCrawler.exe > crawl.log`.
+
 ## AppSettings
 
 | Key     				       | Usage           					   |
