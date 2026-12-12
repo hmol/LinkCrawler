@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
 
 namespace LinkCrawler
 {
@@ -23,6 +24,8 @@ namespace LinkCrawler
         public static List<LinkModel> UrlList;
         private ISettings _settings;
         private Stopwatch _timer;
+        private readonly ManualResetEventSlim _finished = new ManualResetEventSlim(false);
+        private bool _finalised;
 
         public LinkCrawler(IEnumerable<IOutput> outputs, IValidUrlParser validUrlParser, ISettings settings)
         {
@@ -42,6 +45,11 @@ namespace LinkCrawler
             _timer.Start();
             UrlList.Add(new LinkModel(BaseUrl));
             SendRequest(BaseUrl);
+        }
+
+        public void WaitForCompletion()
+        {
+            _finished.Wait();
         }
 
         public void SendRequest(string crawlUrl, string referrerUrl = "")
@@ -65,6 +73,8 @@ namespace LinkCrawler
 
             if (responseModel.ShouldCrawl)
                 CrawlForLinksInResponse(responseModel);
+
+            CheckIfFinal(responseModel);
         }
 
         public void CrawlForLinksInResponse(IResponseModel responseModel)
@@ -100,8 +110,6 @@ namespace LinkCrawler
                     output.WriteInfo(responseModel);
                 }
             }
-
-            CheckIfFinal(responseModel);
         }
 
         private void CheckIfFinal(IResponseModel responseModel)
@@ -116,7 +124,7 @@ namespace LinkCrawler
                 }
 
                 // Then check to see whether there are any pending links left to check
-                if ((UrlList.Count > 1) && (UrlList.Where(l => l.CheckingFinished == false).Count() == 0))
+                if (UrlList.All(l => l.CheckingFinished))
                 {
                     FinaliseSession();
                 }
@@ -125,7 +133,12 @@ namespace LinkCrawler
 
         private void FinaliseSession()
         {
+            if (_finalised)
+                return;
+
+            _finalised = true;
             _timer.Stop();
+
             if (_settings.PrintSummary)
             {
                 List<string> messages = new List<string>();
@@ -148,6 +161,8 @@ namespace LinkCrawler
                     output.WriteInfo(messages.ToArray());
                 }
             }
+
+            _finished.Set();
         }
     }
 }
